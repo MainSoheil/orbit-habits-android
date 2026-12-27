@@ -1,0 +1,81 @@
+name: Android CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle 8.11.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Generate Gradle wrapper
+        run: gradle wrapper --gradle-version 8.11.1
+
+      - name: Run unit tests
+        run: ./gradlew :app:testDebugUnitTest --stacktrace
+
+      - name: Build debug APK
+        run: ./gradlew :app:assembleDebug --stacktrace
+
+      - name: Prepare release APK
+        run: |
+          mkdir -p release
+          cp app/build/outputs/apk/debug/app-debug.apk release/orbit-1.0.0-debug.apk
+          ls -lh release/
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: orbit-1.0.0-debug-apk
+          path: release/orbit-1.0.0-debug.apk
+
+      - name: Publish GitHub Release
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Orbit 1.0.0
+          files: release/orbit-1.0.0-debug.apk
+          body: |
+            ## Orbit 1.0.0 — Habits & Focus
+
+            A native Android app (Kotlin + Jetpack Compose) to keep small daily
+            habits in a steady loop: Today, Habits, Focus timer, and Stats.
+
+            ### Install
+            1. Download `orbit-1.0.0-debug.apk` below.
+            2. Open it on your Android phone (Android 8.0 / API 26 or newer).
+            3. Allow installation from your browser/files app if Android asks.
+            4. Open Orbit and complete the short onboarding.
+
+            ### Signing note
+            This is a **debug-signed testing build**. It installs and runs like a
+            normal app, but it is not signed with a production keystore, so a
+            future production-signed build would need a fresh install. See the
+            README for how to configure release signing with GitHub Actions secrets.
+
+            ### Highlights
+            - One-tap habit completion with streaks and haptics
+            - Focus sprints (15/25/45/60 min) optionally linked to a habit
+            - Stats, 7-day chart, achievements
+            - Light/dark themes, daily reminder, fully local-first (Room + DataStore)
