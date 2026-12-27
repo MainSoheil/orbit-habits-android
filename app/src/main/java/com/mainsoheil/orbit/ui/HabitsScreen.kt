@@ -12,12 +12,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
@@ -260,7 +263,7 @@ fun HabitEditorSheet(
     val daysError = if (days.isEmpty()) "Choose at least one day" else null
 
     androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp)) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp)) {
             Text(
                 if (initial == null) "New habit" else "Edit habit",
                 style = MaterialTheme.typography.headlineSmall,
@@ -319,7 +322,7 @@ fun HabitEditorSheet(
                     ) {
                         if (option == color) {
                             Icon(
-                                androidx.compose.material.icons.Icons.Filled.Check,
+                                Icons.Filled.Check,
                                 contentDescription = "Selected colour",
                                 tint = Color.White,
                             )
